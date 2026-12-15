@@ -1,5 +1,5 @@
 // オフライン対応:アプリのファイルを端末に保存し、電波がなくても起動できるようにする
-var CACHE = 'demenhyo-v1';
+var CACHE = 'demenhyo-v2';
 var FILES = ['./', './index.html', './manifest.json', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
