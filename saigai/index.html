@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>災害発生報告</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="災害報告">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#b3261e">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;background:#f3eeee;color:#1b2430;padding-bottom:110px;}
+button,input,select,textarea{font-family:inherit;color:inherit;}
+.wrap{max-width:640px;margin:0 auto;}
+
+.hd{background:#b3261e;color:#fff;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));}
+.hd-sub{font-size:12px;opacity:.8;letter-spacing:.1em;}
+.hd-title{font-size:21px;font-weight:800;margin-top:2px;}
+
+.card{background:#fff;margin:12px;border-radius:12px;box-shadow:0 1px 3px rgba(60,20,20,.08);overflow:hidden;}
+.card-hd{font-size:14px;font-weight:800;color:#b3261e;padding:12px 14px 4px;}
+.card-hd small{font-weight:400;color:#7a6b6b;font-size:12px;margin-left:6px;}
+.f{padding:8px 14px 12px;}
+.f+.f{border-top:1px solid #f1eaea;}
+.f label{display:block;font-size:13px;font-weight:700;color:#6b5f5f;margin-bottom:6px;}
+.f label em{font-style:normal;color:#b3261e;font-size:11px;margin-left:4px;}
+.f input,.f select,.f textarea{width:100%;font-size:16px;border:1px solid #d9cfcf;border-radius:8px;padding:10px;background:#fff;}
+.f textarea{min-height:84px;line-height:1.6;resize:vertical;}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #e8a19b;border-color:#b3261e;}
+.row2{display:flex;gap:8px;}
+.row2>*{flex:1;min-width:0;}
+.btn-now{flex:0 0 auto !important;width:auto !important;border:1px solid #d9cfcf;background:#fbf6f6;border-radius:8px;padding:0 14px;font-size:14px;font-weight:700;color:#b3261e;cursor:pointer;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.chips button{border:1px solid #d9cfcf;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;color:#5d5050;cursor:pointer;}
+.chips button:active{background:#fbe9e7;}
+.seg{display:flex;border:1px solid #d9cfcf;border-radius:8px;overflow:hidden;}
+.seg label{flex:1;margin:0;position:relative;}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;}
+.seg span{display:block;text-align:center;padding:10px 0;font-size:15px;font-weight:700;color:#6b5f5f;background:#fff;}
+.seg label+label span{border-left:1px solid #d9cfcf;}
+.seg input:checked+span{background:#b3261e;color:#fff;}
+
+details.set summary{list-style:none;cursor:pointer;padding:14px;font-size:14px;font-weight:800;color:#5d5050;}
+details.set summary::-webkit-details-marker{display:none;}
+details.set summary:before{content:"⚙ ";}
+details.set summary span{font-weight:400;font-size:12px;color:#8a7c7c;margin-left:6px;}
+.note{font-size:12px;color:#8a7c7c;margin-top:6px;line-height:1.5;}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e6dcdc;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:50;box-shadow:0 -2px 10px rgba(60,20,20,.08);}
+.bar button{border:0;border-radius:10px;padding:14px 10px;font-size:16px;font-weight:800;cursor:pointer;}
+.b-sub{background:#f3eeee;color:#6b5f5f;flex:0 0 96px;}
+.b-main{background:#b3261e;color:#fff;flex:1;}
+
+.ov{position:fixed;inset:0;background:rgba(30,10,10,.55);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+.ov.open{display:flex;}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:16px 16px 0 0;padding:18px 14px;padding-bottom:calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;}
+.sheet-t{font-size:16px;font-weight:800;color:#b3261e;margin-bottom:8px;}
+.sheet p{font-size:14px;color:#6b5f5f;line-height:1.6;}
+.subj{font-size:14px;font-weight:700;background:#fbf6f6;border:1px solid #eadede;border-radius:8px;padding:8px 10px;margin-bottom:8px;word-break:break-all;}
+.sheet textarea{width:100%;height:42vh;border:1px solid #d9cfcf;border-radius:8px;padding:10px;font-size:15px;line-height:1.7;background:#fbf9f9;resize:none;}
+.warn{background:#fff4e5;color:#8a5300;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px;display:none;}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.btns a,.btns button{display:block;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;}
+.g-main{background:#b3261e;color:#fff;}
+.g-sub{background:#fff;color:#b3261e;border:1.5px solid #b3261e !important;}
+.g-plain{background:#f3eeee;color:#6b5f5f;}
+.btns .half{display:flex;gap:8px;}
+.btns .half>*{flex:1;}
+.b-danger{background:#d94848;color:#fff;}
+
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#2e9e62;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;z-index:200;display:none;max-width:90vw;text-align:center;}
+.toast.show{display:block;}
+.toast.err{background:#d94848;}
+.ver{text-align:center;font-size:11px;color:#a89a9a;margin:16px 0 4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hd">
+  <div class="hd-sub">向井建設 貯水槽土木工事</div>
+  <div class="hd-title">災害発生報告</div>
+</div>
+
+<div class="card">
+  <details class="set" id="setBox">
+    <summary>宛先・報告者の設定<span id="setSum">未設定</span></summary>
+    <div class="f"><label>宛先（To）<em>複数はカンマ区切り</em></label><input id="to" type="email" multiple inputmode="email" autocomplete="off" placeholder="例：a@example.co.jp,b@example.co.jp"></div>
+    <div class="f"><label>CC</label><input id="cc" type="email" multiple inputmode="email" autocomplete="off"></div>
+    <div class="f"><label>報告者（本文の最後に入ります）</label><input id="reporter" type="text" placeholder="例：向井建設㈱　〇〇"></div>
+    <div class="f"><label>送信に使うGmail（パソコンで複数アカウントの時だけ）</label><input id="account" type="email" inputmode="email" autocomplete="off">
+      <p class="note">設定はこのスマホ・パソコンの中だけに保存され、次回から自動で入ります。</p></div>
+  </details>
+</div>
+
+<div class="card">
+  <div class="card-hd">報告区分</div>
+  <div class="f">
+    <div class="seg">
+      <label><input type="radio" name="kind" value="速報版" checked><span>速報版</span></label>
+      <label><input type="radio" name="kind" value="続報"><span>続報</span></label>
+      <label><input type="radio" name="kind" value="最終報"><span>最終報</span></label>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd">1．発生日時</div>
+  <div class="f">
+    <div class="row2">
+      <input id="date" type="date">
+      <input id="time" type="time">
+      <button type="button" class="btn-now" id="btnNow">今</button>
+    </div>
+    <p class="note">時刻は「17時00分頃」の形で本文に入ります。</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd">2．発生場所</div>
+  <div class="f"><label>場所</label><input id="place1" type="text" value="柏崎刈羽原子力発電所構内"></div>
+  <div class="f"><label>エリア</label><input id="place2" type="text" value="貯水槽土木工事エリア"></div>
+</div>
+
+<div class="card">
+  <div class="card-hd">3．被災者情報</div>
+  <div class="f"><label>氏名</label><input id="name" type="text" autocomplete="off" placeholder="例：山田　太郎"></div>
+  <div class="f"><label>ふりがな</label><input id="kana" type="text" autocomplete="off" placeholder="例：やまだ　たろう"></div>
+  <div class="f"><label>年齢</label><input id="age" type="number" inputmode="numeric" min="15" max="99" placeholder="例：37"></div>
+  <div class="f"><label>所属<em>元請から順に</em></label><input id="org" type="text" value="向井建設㈱ → " autocomplete="off">
+    <div class="chips" data-target="org">
+      <button type="button" data-add=" → ">→ を入れる</button>
+      <button type="button" data-add="㈱">㈱</button>
+    </div></div>
+  <div class="f"><label>次数</label>
+    <select id="tier"><option value="">（選択）</option><option>1次下請</option><option>2次下請</option><option>3次下請</option><option>4次下請</option><option>5次下請</option></select></div>
+</div>
+
+<div class="card">
+  <div class="card-hd">4．災害概要<small>何をしていて、何が起きたか</small></div>
+  <div class="f"><textarea id="summary" placeholder="例：被災者は〇〇で△△の作業を行っていた。&#10;上部で作業中に□□が落下し、下部作業員に接触した"></textarea></div>
+</div>
+
+<div class="card">
+  <div class="card-hd">5．発生時の状況</div>
+  <div class="f"><textarea id="situation" placeholder="例：加害者　隙間埋め材300*600　2枚(2.5㎏/枚)を設置"></textarea>
+    <p class="note">複数ある時は改行してください。本文では行ごとに「・」が付きます。</p></div>
+</div>
+
+<div class="card">
+  <div class="card-hd">6．被災者の健康・勤務状況</div>
+  <div class="f"><input id="health" type="text" value="特に問題なし"></div>
+</div>
+
+<div class="card">
+  <div class="card-hd">7．被害状況</div>
+  <div class="f"><label>歩行</label>
+    <select id="walk"><option value="">（選択）</option><option>自力での歩行可能</option><option>介助があれば歩行可能</option><option>歩行不可（担架等で搬送）</option></select></div>
+  <div class="f"><label>負傷部位<em>分かれば</em></label><input id="injury" type="text" placeholder="例：右肩打撲"></div>
+  <div class="f"><label>その他の被害<em>分かれば</em></label><input id="other" type="text"></div>
+</div>
+
+<div class="card">
+  <div class="card-hd">今後の対応・連絡事項</div>
+  <div class="f"><textarea id="next" placeholder="例：これより〇〇部長が病院(柏崎総合医療センター)へ搬送致します"></textarea>
+    <div class="chips" data-target="next">
+      <button type="button" data-line="これより〇〇が病院(柏崎総合医療センター)へ搬送致します">搬送します</button>
+      <button type="button" data-line="また、詳細及び診断結果は後程送ります">詳細は後程</button>
+    </div></div>
+</div>
+
+<div class="ver">ver.1 ・ 入力内容はこの端末の中だけに保存されます</div>
+</div>
+
+<div class="bar">
+  <button type="button" class="b-sub" id="btnClear">クリア</button>
+  <button type="button" class="b-main" id="btnMake">報告メールを作成</button>
+</div>
+
+<div class="ov" id="ov">
+  <div class="sheet">
+    <div class="sheet-t">送信内容の確認</div>
+    <div class="warn" id="warn"></div>
+    <div class="subj" id="subj"></div>
+    <textarea id="msg"></textarea>
+    <p class="note">ここで文章を直してから送ることもできます。</p>
+    <div class="btns">
+      <a class="g-main" id="lnkPrimary" href="#" target="_blank" rel="noopener">Gmailで送る</a>
+      <a class="g-sub" id="lnkSecondary" href="#" target="_blank" rel="noopener">ブラウザのGmailで送る</a>
+      <div class="half">
+        <button type="button" class="g-plain" id="btnCopy">本文をコピー</button>
+        <button type="button" class="g-plain" id="btnClose">閉じる</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ovClear">
+  <div class="sheet">
+    <div class="sheet-t">入力を消しますか？</div>
+    <p>被災者情報・概要などを消します。宛先などの設定と発生場所は残ります。</p>
+    <div class="btns"><div class="half">
+      <button type="button" class="g-plain" id="clNo">やめる</button>
+      <button type="button" class="b-danger" id="clYes">消す</button>
+    </div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var SET_KEY = 'saigai_settings_v1', DRAFT_KEY = 'saigai_draft_v1';
+  var SET_FIELDS = ['to', 'cc', 'reporter', 'account'];
+  var DRAFT_FIELDS = ['date', 'time', 'place1', 'place2', 'name', 'kana', 'age', 'org', 'tier', 'summary', 'situation', 'health', 'walk', 'injury', 'other', 'next'];
+  var CLEAR_FIELDS = { date: '', time: '', name: '', kana: '', age: '', org: '向井建設㈱ → ', tier: '', summary: '', situation: '', health: '特に問題なし', walk: '', injury: '', other: '', next: '' };
+
+  function $(id) { return document.getElementById(id); }
+  function each(a, fn) { for (var i = 0; i < a.length; i++) fn(a[i], i); }
+  function v(id) { return ($(id).value || '').replace(/^\s+|\s+$/g, ''); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function kind() { var k = '速報版'; each(document.getElementsByName('kind'), function (r) { if (r.checked) k = r.value; }); return k; }
+  function lines(s) { return s.split(/\r?\n/).map(function (x) { return x.replace(/^\s+|\s+$/g, ''); }).filter(function (x) { return x; }); }
+
+  /* ---- 保存・復元(この端末の中だけ) ---- */
+  function load(key) { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } }
+  function store(key, obj) { try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {} }
+  function saveAll() {
+    var s = {}; each(SET_FIELDS, function (f) { s[f] = $(f).value; }); store(SET_KEY, s);
+    var d = { kind: kind() }; each(DRAFT_FIELDS, function (f) { d[f] = $(f).value; }); store(DRAFT_KEY, d);
+    updateSetSum();
+  }
+  function restore() {
+    var s = load(SET_KEY) || {}, d = load(DRAFT_KEY) || {};
+    each(SET_FIELDS, function (f) { if (s[f] != null) $(f).value = s[f]; });
+    each(DRAFT_FIELDS, function (f) { if (d[f] != null) $(f).value = d[f]; });
+    if (d.kind) each(document.getElementsByName('kind'), function (r) { r.checked = (r.value === d.kind); });
+    if (!v('to')) $('setBox').open = true;
+    updateSetSum();
+  }
+  function updateSetSum() {
+    var to = v('to');
+    $('setSum').textContent = to ? to.split(',').length + '件の宛先' + (v('cc') ? '・CCあり' : '') : '未設定（最初に入力してください）';
+  }
+
+  /* ---- 本文を作る ---- */
+  function dateText() {
+    var d = v('date'), t = v('time'), s = '';
+    if (d) { var p = d.split('-'); s = (+p[0]) + '年' + (+p[1]) + '月' + (+p[2]) + '日'; }
+    else s = '（日付未記入）';
+    if (t) { var q = t.split(':'); s += '　' + pad(+q[0]) + '時' + pad(+q[1]) + '分頃'; }
+    return s;
+  }
+  function subject() {
+    var d = v('date'), ds = '';
+    if (d) { var p = d.split('-'); ds = ' ' + (+p[0]) + '/' + (+p[1]) + '/' + (+p[2]); }
+    return '【災害発生（' + kind() + '）】' + v('place2') + ds;
+  }
+  function body() {
+    var L = [], x;
+    L.push('災害発生（' + kind() + '）');
+    L.push('1．発生日時'); L.push(dateText());
+    L.push('2．発生場所'); if (v('place1')) L.push(v('place1')); if (v('place2')) L.push(v('place2'));
+    L.push('3．被災者情報');
+    L.push('氏名：' + (v('name') || '（未記入）') + (v('kana') ? '（' + v('kana') + '）' : ''));
+    L.push('年齢：' + (v('age') ? v('age') + '歳' : '（未記入）'));
+    x = v('org').replace(/\s*→\s*$/, '');
+    L.push('所属：' + (x || '（未記入）') + (v('tier') ? '（' + v('tier') + '）' : ''));
+    L.push('4．災害概要'); x = lines(v('summary')); L.push.apply(L, x.length ? x : ['（未記入）']);
+    L.push('5．発生時の状況'); x = lines(v('situation')); L.push.apply(L, x.length ? x.map(function (s) { return '・' + s.replace(/^・/, ''); }) : ['（未記入）']);
+    L.push('6．被災者の健康・勤務状況'); L.push(v('health') || '（未記入）');
+    L.push('7．被害状況');
+    L.push('・歩行：' + (v('walk') || '（未記入）'));
+    if (v('injury')) L.push('・負傷部位：' + v('injury'));
+    if (v('other')) L.push('・その他：' + v('other'));
+    x = lines(v('next')); if (x.length) { L.push(''); L.push.apply(L, x); }
+    if (v('reporter')) { L.push(''); L.push('報告者：' + v('reporter')); }
+    return L.join('\n');
+  }
+
+  /* ---- Gmailのリンク ---- */
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  function enc(s) { return encodeURIComponent(s); }
+  function gmailWeb(to, cc, su, b) {
+    var u = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + enc(to) + '&cc=' + enc(cc) + '&su=' + enc(su) + '&body=' + enc(b);
+    if (v('account')) u += '&authuser=' + enc(v('account'));
+    return u;
+  }
+  function gmailApp(to, cc, su, b) { return 'googlegmail://co?to=' + enc(to) + '&cc=' + enc(cc) + '&subject=' + enc(su) + '&body=' + enc(b); }
+  function mailto(to, cc, su, b) { return 'mailto:' + enc(to).replace(/%2C/gi, ',').replace(/%40/g, '@') + '?cc=' + enc(cc) + '&subject=' + enc(su) + '&body=' + enc(b); }
+  function setLinks() {
+    var to = v('to').replace(/\s/g, ''), cc = v('cc').replace(/\s/g, ''), su = $('subj').textContent, b = $('msg').value;
+    var p = $('lnkPrimary'), s = $('lnkSecondary');
+    if (isIOS) {
+      p.textContent = 'Gmailアプリで送る'; p.href = gmailApp(to, cc, su, b); p.removeAttribute('target');
+      s.textContent = 'ブラウザのGmailで送る'; s.href = gmailWeb(to, cc, su, b);
+    } else if (isAndroid) {
+      p.textContent = 'Gmailで送る'; p.href = mailto(to, cc, su, b); p.removeAttribute('target');
+      s.textContent = 'ブラウザのGmailで送る'; s.href = gmailWeb(to, cc, su, b);
+    } else {
+      p.textContent = 'Gmailで送る'; p.href = gmailWeb(to, cc, su, b); p.setAttribute('target', '_blank');
+      s.textContent = '標準のメールソフトで送る'; s.href = mailto(to, cc, su, b); s.removeAttribute('target');
+    }
+  }
+
+  /* ---- 画面の操作 ---- */
+  var toastTimer;
+  function toast(t, err) {
+    var e = $('toast'); e.textContent = t; e.className = 'toast show' + (err ? ' err' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { e.className = 'toast'; }, err ? 5000 : 2500);
+  }
+
+  $('btnNow').addEventListener('click', function () {
+    var d = new Date();
+    $('date').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    $('time').value = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    saveAll();
+  });
+
+  each(document.querySelectorAll('.chips'), function (box) {
+    box.addEventListener('click', function (e) {
+      var b = e.target; if (!b.getAttribute) return;
+      var el = $(box.getAttribute('data-target'));
+      if (b.getAttribute('data-add') != null) { el.value += b.getAttribute('data-add'); el.focus(); }
+      else if (b.getAttribute('data-line') != null) { el.value = (el.value.replace(/\s+$/, '') ? el.value.replace(/\s+$/, '') + '\n' : '') + b.getAttribute('data-line'); }
+      saveAll();
+    });
+  });
+
+  document.addEventListener('input', saveAll);
+  document.addEventListener('change', saveAll);
+
+  $('btnMake').addEventListener('click', function () {
+    var miss = [];
+    if (!v('to')) miss.push('宛先');
+    if (!v('date')) miss.push('発生日');
+    if (!v('name')) miss.push('氏名');
+    if (!v('summary')) miss.push('災害概要');
+    $('warn').style.display = miss.length ? 'block' : 'none';
+    $('warn').textContent = miss.length ? '⚠ 未入力：' + miss.join('、') + '（このままでも送れます）' : '';
+    $('subj').textContent = subject();
+    $('msg').value = body();
+    setLinks();
+    $('ov').classList.add('open');
+  });
+  $('msg').addEventListener('input', setLinks);
+  $('btnClose').addEventListener('click', function () { $('ov').classList.remove('open'); });
+  $('ov').addEventListener('click', function (e) { if (e.target === $('ov')) $('ov').classList.remove('open'); });
+
+  $('btnCopy').addEventListener('click', function () {
+    var t = $('msg').value;
+    function fallback() {
+      var ta = $('msg'); ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, t.length); } catch (e) {}
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      toast(ok ? '✅ 本文をコピーしました' : '⚠ 長押しして「すべて選択」→「コピー」してください', !ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { toast('✅ 本文をコピーしました'); }, fallback);
+    else fallback();
+  });
+
+  $('btnClear').addEventListener('click', function () { $('ovClear').classList.add('open'); });
+  $('clNo').addEventListener('click', function () { $('ovClear').classList.remove('open'); });
+  $('ovClear').addEventListener('click', function (e) { if (e.target === $('ovClear')) $('ovClear').classList.remove('open'); });
+  $('clYes').addEventListener('click', function () {
+    for (var k in CLEAR_FIELDS) $(k).value = CLEAR_FIELDS[k];
+    each(document.getElementsByName('kind'), function (r) { r.checked = (r.value === '速報版'); });
+    saveAll(); $('ovClear').classList.remove('open'); window.scrollTo(0, 0); toast('消しました');
+  });
+
+  restore();
+
+  /* オフライン対応(出面表と共通の仕組みを使う) */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
